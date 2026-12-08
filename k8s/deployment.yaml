@@ -14,8 +14,8 @@ spec:
     spec:
       containers:
         - name: devboard
-          image: devboard:local
-          imagePullPolicy: Never
+          image: ghcr.io/priyanshikothari10/deploytrace:dc7c7c47583699732dcb99b3515c996de592a7ea
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
           readinessProbe:
