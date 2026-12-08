@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devboard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: devboard
+  template:
+    metadata:
+      labels:
+        app: devboard
+    spec:
+      containers:
+        - name: devboard
+          image: devboard:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5

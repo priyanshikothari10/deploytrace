@@ -1,0 +1,27 @@
+name: DevBoard CI
+
+on: [push]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+
+      - name: Build the Docker image
+        run: docker build -t devboard:ci .
+
+      - name: Start the container
+        run: docker run -d --name devboard-ci -p 127.0.0.1:8000:8000 devboard:ci
+
+      - name: Check the health endpoint
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-connrefused \
+            --retry-delay 1 http://127.0.0.1:8000/health \
+            | python3 -c 'import json, sys; data = json.load(sys.stdin); print(data); sys.exit(0 if data.get("status") == "ok" else 1)'
