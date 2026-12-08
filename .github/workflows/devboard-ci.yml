@@ -23,10 +23,8 @@ jobs:
       - name: Check the health endpoint
         shell: bash
         run: |
-          curl --fail --silent --show-error --retry 10 --retry-connrefused \\
-            --retry-delay 1 http://127.0.0.1:8000/health \\
-            | python3 -c 'import json, sys; data = json.load(sys.stdin); print(data); sys.exit(0 if data.get("status") == "ok" else 1)'
-
+          response=$(curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health)
+          printf '%s\n' "$response" | python3 -c 'import json, sys; data = json.load(sys.stdin); print(data); sys.exit(0 if data.get("status") == "ok" else 1)'
       - name: Publish tested image to GHCR
         if: github.ref == 'refs/heads/main'
         shell: bash
