@@ -29,6 +29,13 @@ jobs:
             exit 1
           fi
           printf '%s\n' "$response" | python3 -c 'import json, sys; data = json.load(sys.stdin); print(data); sys.exit(0 if data.get("status") == "ok" else 1)'
+
+      - name: Check the metrics endpoint
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8000/metrics \
+            | grep '^deploytrace_http_requests_total{'
+
       - name: Publish tested image to GHCR
         if: github.ref == 'refs/heads/main'
         shell: bash
